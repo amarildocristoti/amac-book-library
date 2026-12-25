@@ -13,11 +13,11 @@ return new class extends Migration
     {
         Schema::create('books', function (Blueprint $table) {
             $table->id();
-            $table->string('title')->nullable();
-            $table->string('author')->nullable();            
-            $table->string('genre')->nullable();            
-            $table->string('published_year')->nullable();            
-            $table->text('description')->nullable();            
+            $table->string('title');
+            $table->string('author');
+            $table->string('genre')->nullable(); // será removida na migration seguinte
+            $table->unsignedSmallInteger('published_year')->nullable();
+            $table->text('description')->nullable();
             $table->timestamps();
         });
     }
