@@ -11,9 +11,11 @@ class Book extends Model
     protected $fillable = [
         'title',
         'author',
-        'published_year',
-        'description',
         'genre_id',
+        'description',
+        'publisher',
+        'pages',
+        'published_year',
     ];
 
     public function genre(): BelongsTo

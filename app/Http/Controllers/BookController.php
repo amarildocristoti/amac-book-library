@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Book; // Modelo Eloquent que representa a tabela `books`
-use Illuminate\Http\Request; // Representa os dados enviados na URL (ex.: ?genre=1)
-use Illuminate\View\View; // Tipo de retorno para vistas Blade
+use App\Models\Book;
+use App\Models\Genre;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class BookController extends Controller
 {
@@ -40,14 +42,30 @@ class BookController extends Controller
         ]);
     }
 
-    public function create()
+    public function create(): View
     {
-        return view('books.create');
+        $genres = Genre::orderBy('name')->get();
+
+        return view('books.create', compact('genres'));
     }
 
-    public function store(\Illuminate\Http\Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        // Implementar validação e criação
+        $validated = $request->validate([
+            'title'          => ['required', 'string', 'max:255'],
+            'author'         => ['required', 'string', 'max:255'],
+            'genre_id'       => ['nullable', 'integer', 'exists:genres,id'],
+            'publisher'      => ['nullable', 'string', 'max:255'],
+            'pages'          => ['nullable', 'integer', 'min:1', 'max:10000'],
+            'published_year' => ['nullable', 'integer', 'min:1000', 'max:' . date('Y')],
+            'description'    => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $book = Book::create($validated);
+
+        return redirect()
+            ->route('books.show', $book)
+            ->with('status', 'Livro cadastrado com sucesso.');
     }
 
     public function edit(\App\Models\Book $book)
