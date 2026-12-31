@@ -7,6 +7,7 @@ use App\Models\Genre;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Illuminate\Validation\Rule;
 
 class BookController extends Controller
 {
@@ -51,15 +52,42 @@ class BookController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'title'          => ['required', 'string', 'max:255'],
-            'author'         => ['required', 'string', 'max:255'],
-            'genre_id'       => ['nullable', 'integer', 'exists:genres,id'],
-            'publisher'      => ['nullable', 'string', 'max:255'],
-            'pages'          => ['nullable', 'integer', 'min:1', 'max:10000'],
-            'published_year' => ['nullable', 'integer', 'min:1000', 'max:' . date('Y')],
-            'description'    => ['nullable', 'string', 'max:5000'],
-        ]);
+        $validated = $request->validate(
+            [
+                'title' => [
+                    'required',
+                    'string',
+                    'max:255',
+                    Rule::unique('books', 'title')->where(
+                        fn($query) => $query->where('author', $request->input('author'))
+                    ),
+                ],
+                'author'         => ['required', 'string', 'max:255'],
+                'genre_id'       => ['nullable', 'integer', 'exists:genres,id'],
+                'publisher'      => ['nullable', 'string', 'max:255'],
+                'pages'          => ['nullable', 'integer', 'min:1', 'max:10000'],
+                'published_year' => ['nullable', 'integer', 'min:1000', 'max:' . date('Y')],
+                'description'    => ['nullable', 'string', 'max:5000'],
+            ],
+            [
+                'title.unique'     => 'Já existe um livro com este título para o mesmo autor.',
+                'required'         => 'O campo :attribute é obrigatório.',
+                'string'           => 'O campo :attribute deve ser um texto.',
+                'integer'          => 'O campo :attribute deve ser um número inteiro.',
+                'max'              => 'O campo :attribute não pode ser maior que :max.',
+                'min'              => 'O campo :attribute deve ser pelo menos :min.',
+                'exists'           => 'O :attribute selecionado é inválido.',
+            ],
+            [
+                'title'          => 'título',
+                'author'         => 'autor',
+                'genre_id'       => 'género',
+                'publisher'      => 'editora',
+                'pages'          => 'páginas',
+                'published_year' => 'ano de publicação',
+                'description'    => 'descrição',
+            ]
+        );
 
         $book = Book::create($validated);
 

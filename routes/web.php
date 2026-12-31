@@ -11,5 +11,5 @@ Route::get('/livros/cadastrar', [BookController::class, 'create'])->name('books.
 Route::post('/livros/salvar', [BookController::class, 'store'])->name('books.store');
 Route::get('/livros/{book}', [BookController::class, 'show'])->name('books.show');
 
-// Regista index, create, store, show, edit, update e destroy
-// Route::resource('books', BookController::class);
+//Regista index, create, store, show, edit, update e destroy
+Route::resource('books', BookController::class);

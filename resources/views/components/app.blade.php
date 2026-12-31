@@ -14,6 +14,8 @@
 
 <body class="bg-white text-dark">
 
+
+
     <nav class="navbar navbar-expand navbar-dark bg-primary">
         <div class="container">
             <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="{{ url('/') }}">
@@ -29,10 +31,17 @@
         </div>
     </nav>
 
+    @if (session('status'))
+        <div class="alert alert-success alert-dismissible fade show shadow-sm mb-4" role="alert">
+            {{ session('status') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    @endif
+    
     <main>
         @yield('content')
     </main>
-    
+
     {{-- Antes de fechar o </body> --}}
     <script src="{{ asset('vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 </body>

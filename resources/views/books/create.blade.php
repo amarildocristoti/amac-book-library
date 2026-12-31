@@ -17,6 +17,20 @@
                     </a>
                 </div>
 
+                {{-- mostra o feedback imediato quando houver erros de validação, e mantenha o botão de envio no rodapé do formulário --}}
+                @if ($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-4" role="alert">
+                        <strong>Revise os campos abaixo antes de salvar:</strong>
+                        <ul class="mb-0 mt-2">
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                    </div>
+                @endif
+                {{-- Fim do feedback --}}
+                
                 <div class="card border-0 shadow-sm rounded-3">
                     <div class="card-body p-4 p-md-5">
                         <form action="{{ route('books.store') }}" method="POST" novalidate>
